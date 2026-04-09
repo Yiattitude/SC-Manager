@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.projectmanage.mapper.SystemMapper">
+
+    <select id="selectMessageList" resultType="org.dromara.projectmanage.domain.Message">
+        select *
+        from t_message
+        where del_flag = 0
+          and user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <insert id="insertMessage" parameterType="org.dromara.projectmanage.domain.Message">
+        insert into t_message (id, user_id, message_type, message_content, is_read, related_id, tenant_id, create_by, create_time, del_flag)
+        values (#{id}, #{userId}, #{messageType}, #{messageContent}, #{isRead}, #{relatedId}, #{tenantId}, #{createBy}, now(), 0)
+    </insert>
+
+    <update id="markMessageRead">
+        update t_message
+        set is_read = 1,
+            update_time = now()
+        where id = #{id}
+          and user_id = #{userId}
+          and del_flag = 0
+    </update>
+
+</mapper>

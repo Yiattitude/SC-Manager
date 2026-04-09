@@ -3,6 +3,15 @@ rem 使用者应根据自身平台编码自行转换 防止乱码 例如 win使�
 
 rem jar平级目录
 set AppName=ruoyi-admin.jar
+set JarPath=%AppName%
+if not exist "%JarPath%" (
+	if exist "target\%AppName%" (
+		set JarPath=target\%AppName%
+	) else (
+		echo %AppName% not found. Please run "mvn clean package -DskipTests" first.
+		goto:eof
+	)
+)
 
 rem JVM参数
 set JVM_OPTS="-Dname=%AppName%  -Duser.timezone=Asia/Shanghai -Xms512m -Xmx1024m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -XX:+UseZGC"
@@ -34,7 +43,7 @@ PAUSE
 		PAUSE
 	)
 
-start javaw %JVM_OPTS% -jar %AppName%
+start javaw %JVM_OPTS% -jar "%JarPath%"
 
 echo  starting……
 echo  Start %AppName% success...

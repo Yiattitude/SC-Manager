@@ -1,3 +1,4 @@
+-- Active: 1774329260492@@127.0.0.1@3306@ry-vue
 SET NAMES utf8mb4;
 
 CREATE TABLE `sj_namespace`

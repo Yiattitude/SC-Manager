@@ -1,0 +1,175 @@
+-- Active: 1774329260492@@127.0.0.1@3306@ry-vue
+-- 项目计划与进度管理系统初始化脚本
+
+CREATE TABLE IF NOT EXISTS t_project (
+    id bigint NOT NULL,
+    project_name varchar(200) NOT NULL,
+    project_code varchar(64) NOT NULL,
+    leader_id bigint DEFAULT NULL,
+    start_time datetime DEFAULT NULL,
+    end_time datetime DEFAULT NULL,
+    project_members json DEFAULT NULL,
+    status tinyint DEFAULT 0,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_project_code (project_code),
+    KEY idx_leader_id (leader_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_wbs_node (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    wbs_code varchar(128) NOT NULL,
+    node_name varchar(200) NOT NULL,
+    parent_id bigint DEFAULT 0,
+    plan_start_time datetime DEFAULT NULL,
+    plan_end_time datetime DEFAULT NULL,
+    leader_id bigint DEFAULT NULL,
+    node_type tinyint DEFAULT 0,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_wbs_code (wbs_code),
+    KEY idx_project_id (project_id),
+    KEY idx_parent_id (parent_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_task (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    wbs_node_id bigint DEFAULT NULL,
+    task_name varchar(200) NOT NULL,
+    plan_start_time datetime DEFAULT NULL,
+    plan_end_time datetime DEFAULT NULL,
+    actual_start_time datetime DEFAULT NULL,
+    actual_end_time datetime DEFAULT NULL,
+    progress int DEFAULT 0,
+    status tinyint DEFAULT 0,
+    leader_id bigint DEFAULT NULL,
+    progress_desc text,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_task_project_id (project_id),
+    KEY idx_task_wbs_node_id (wbs_node_id),
+    KEY idx_task_leader_id (leader_id),
+    KEY idx_task_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_rolling_plan (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    milestone_id bigint DEFAULT NULL,
+    year int DEFAULT NULL,
+    event_name varchar(200) NOT NULL,
+    plan_complete_time datetime DEFAULT NULL,
+    leader_id bigint DEFAULT NULL,
+    version varchar(64) DEFAULT NULL,
+    status tinyint DEFAULT 0,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_plan_project_id (project_id),
+    KEY idx_plan_version (version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_change_apply (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    task_id bigint DEFAULT NULL,
+    change_type tinyint DEFAULT 0,
+    change_reason text,
+    before_change json DEFAULT NULL,
+    after_change json DEFAULT NULL,
+    influence_scope varchar(200) DEFAULT NULL,
+    influence_desc text,
+    approval_stage tinyint DEFAULT 0,
+    approver_id bigint DEFAULT NULL,
+    approval_opinion text,
+    reject_reason text,
+    cc_id bigint DEFAULT NULL,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_change_project_id (project_id),
+    KEY idx_change_task_id (task_id),
+    KEY idx_change_stage (approval_stage)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_system_config (
+    id bigint NOT NULL,
+    config_key varchar(100) NOT NULL,
+    config_value text,
+    config_desc varchar(255) DEFAULT NULL,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_config_key (config_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_message (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    message_type tinyint DEFAULT 0,
+    message_content text,
+    is_read tinyint DEFAULT 0,
+    related_id bigint DEFAULT NULL,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    update_time datetime DEFAULT NULL,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_message_user_id (user_id),
+    KEY idx_message_is_read (is_read)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS t_task_progress_history (
+    id bigint NOT NULL,
+    task_id bigint NOT NULL,
+    progress int DEFAULT 0,
+    progress_desc text,
+    update_time datetime DEFAULT CURRENT_TIMESTAMP,
+    update_by bigint DEFAULT NULL,
+    tenant_id varchar(20) DEFAULT '000000',
+    create_dept bigint DEFAULT NULL,
+    create_by bigint DEFAULT NULL,
+    create_time datetime DEFAULT CURRENT_TIMESTAMP,
+    del_flag tinyint DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY idx_history_task_id (task_id),
+    KEY idx_history_update_time (update_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

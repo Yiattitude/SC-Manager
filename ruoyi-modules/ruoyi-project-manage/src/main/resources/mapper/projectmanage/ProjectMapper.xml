@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.projectmanage.mapper.ProjectMapper">
+
+    <select id="selectProjectList" resultType="org.dromara.projectmanage.domain.Project">
+        select *
+        from t_project
+        where del_flag = 0
+        <if test="projectName != null and projectName != ''">
+            and project_name like concat('%', #{projectName}, '%')
+        </if>
+        <if test="projectCode != null and projectCode != ''">
+            and project_code like concat('%', #{projectCode}, '%')
+        </if>
+        <if test="leaderId != null">
+            and leader_id = #{leaderId}
+        </if>
+        <if test="status != null">
+            and status = #{status}
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectProjectByCode" resultType="org.dromara.projectmanage.domain.Project">
+        select * from t_project where project_code = #{projectCode} and del_flag = 0 limit 1
+    </select>
+
+</mapper>

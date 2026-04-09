@@ -1,6 +1,15 @@
 #!/bin/sh
 # ./ry.sh start 启动 stop 停止 restart 重启 status 状态
 AppName=ruoyi-admin.jar
+JarPath=$AppName
+if [ ! -f "$JarPath" ]; then
+    if [ -f "target/$AppName" ]; then
+        JarPath="target/$AppName"
+    else
+        echo "$AppName not found. Please run \"mvn clean package -DskipTests\" first."
+        exit 1
+    fi
+fi
 
 # JVM参数
 JVM_OPTS="-Dname=$AppName  -Duser.timezone=Asia/Shanghai -Xms512m -Xmx1024m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -XX:+UseZGC"
@@ -26,7 +35,7 @@ function start()
     if [ x"$PID" != x"" ]; then
         echo "$AppName is running..."
     else
-        nohup java $JVM_OPTS -jar $AppName > /dev/null 2>&1 &
+        nohup java $JVM_OPTS -jar "$JarPath" > /dev/null 2>&1 &
         echo "Start $AppName success..."
     fi
 }
